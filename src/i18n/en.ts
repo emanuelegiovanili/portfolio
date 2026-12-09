@@ -145,7 +145,10 @@ export const en = {
     heroProfilo: 'About me', // (mia, era "Scopri chi sono")
     heroScopri: 'Discover more',
 
-    servizi: ['UX/UI', 'Product', 'Visual', 'No-coder', 'Teacher'],
+    /* "Web design" l'ha aggiunto il committente a voce: nel frame il marquee
+       ne ha cinque (250:196). Scritto come l'ha scritto lui, con la d
+       minuscola, mentre il sito altrove scrive "Web Design" (D155). */
+    servizi: ['UX/UI', 'Product', 'Visual', 'No-coder', 'Teacher', 'Web design'],
 
     aboutTitolo: ['What’s', 'in the mix'],
     aboutCorpo:

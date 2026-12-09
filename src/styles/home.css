@@ -244,8 +244,24 @@
     font-size: calc(var(--u) * 32);
   }
 
+  /*
+   * `gap` come **minimo**, non come spaziatura.
+   *
+   * Da fermo — reduced motion, o JavaScript che non arriva — `space-between`
+   * distribuisce lo spazio che avanza: a 1440 le parole stanno larghe sulla
+   * riga, com'e' nel frame, e questo `gap` non si vede nemmeno perche' lo
+   * spazio in piu' e' molto maggiore.
+   *
+   * Si vede quando le parole **non ci stanno piu'**. Con "Web design" la
+   * sequenza inglese misura 893px e a 768 lo spazio utile e' 728: con `gap: 0`
+   * le cinque parole visibili si incollavano una all'altra e la sesta finiva
+   * oltre il bordo, cioe' una riga che sembra rotta. Col minimo, le parole
+   * tengono il loro passo e la riga **continua oltre lo schermo**: che e'
+   * esattamente quello che un marquee e' a riposo, e quello che fa gia' il
+   * tier base.
+   */
   .marquee__track {
-    gap: 0;
+    gap: calc(var(--u) * 48);
     justify-content: space-between;
   }
 

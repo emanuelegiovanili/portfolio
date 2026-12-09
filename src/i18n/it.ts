@@ -139,8 +139,9 @@ export const it = {
     heroProfilo: 'Scopri chi sono',
     heroScopri: 'Scopri di più',
 
-    /** Quattro, non cinque: "Teacher" e' nascosta nel frame italiano. */
-    servizi: ['UX/UI', 'Product', 'Visual', 'No-coder'],
+    /* Cinque: "Teacher" e' nascosta nel frame italiano, e "Web design" e'
+       stata aggiunta dal committente dopo (D155). */
+    servizi: ['UX/UI', 'Product', 'Visual', 'No-coder', 'Web design'],
 
     aboutTitolo: ['Cosa c’è dentro?'],
     aboutCorpo:

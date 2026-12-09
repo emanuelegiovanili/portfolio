@@ -32,6 +32,7 @@ import Icon from '../components/Icon.astro';
 import WorkCard from '../components/WorkCard.astro';
 import VisitButton from '../components/VisitButton.astro';
 import Strumento from '../components/Strumento.astro';
+import { NOME_STRUMENTO } from '../lib/strumenti';
 import PrimaryButton from '../components/PrimaryButton.astro';
 import { headerMap } from '../lib/blocks/chrome';
 import { galleryAt, strumentoAt, workBlocks, workFooterMap, workTagAt } from '../lib/blocks/pages';
@@ -159,8 +160,27 @@ const map = {
     */}
     {
       strumenti.map((nome, i) => (
-        <Block at={strumentiPlacements[i]} class="strumento" clip>
+        /*
+         * `data-nome` e' il testo del tooltip, e `clip` qui non c'e'.
+         *
+         * Il ritaglio dei blocchi tiene dentro il contenuto lasciando due
+         * pixel di franchigia ai fili (D103): un tooltip che sta **sopra** la
+         * cella, da ritagliato, non si vedrebbe mai. Niente ci sfora per
+         * sbaglio — dentro c'e' un logo alto 24 o 32 in una cella da 78 o
+         * 120 — quindi il ritaglio qui non proteggeva niente.
+         */
+        <Block at={strumentiPlacements[i]} class="strumento">
           <Strumento nome={nome} />
+          {/*
+            Un elemento vero e non uno `::after`: su un blocco bordato quel
+            pseudo-elemento **e' gia' preso**, e' il filo che gira (grid.css).
+            Scrivendoci dentro il tooltip il filo diventava un rettangolo nero
+            sopra la cella: provato, e si vede nello scatto.
+
+            `aria-hidden` perche' il nome lo dice gia' il `<title>` dell'SVG:
+            senza, chi usa un lettore di schermo lo sentirebbe due volte.
+          */}
+          <span class="strumento__nome" aria-hidden="true">{NOME_STRUMENTO[nome]}</span>
         </Block>
       ))
     }

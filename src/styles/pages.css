@@ -765,10 +765,76 @@
  * un blocco che si allarga.
  */
 .strumento {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: var(--pad);
+}
+
+/*
+ * Il nome del tool, sopra la cella, al passaggio del puntatore.
+ *
+ * ---------------------------------------------------------------------------
+ * UN ELEMENTO VERO, NON UNO `::after`
+ *
+ * Su un blocco bordato lo pseudo-elemento e' **gia' preso**: e' il filo che
+ * gira intorno al blocco (`.block[data-surface='line']::after` in grid.css).
+ * Scriverci dentro un tooltip non lo affianca, lo sostituisce: la prima
+ * versione di queste righe ha trasformato il filo in un rettangolo nero
+ * sopra la cella, senza testo, perche' `content: ''` del filo vince per
+ * specificita' e il fondo nero no.
+ *
+ * PERCHE' `display: none` E NON `visibility: hidden`
+ *
+ * Nascosto con `visibility` il tooltip **occupa comunque spazio**, resta
+ * nell'albero di accessibilita' e raddoppia il nome che il `<title>` dell'SVG
+ * gia' dice. Con `display: none` la scatola non esiste: a riposo non c'e'
+ * niente, ne' da vedere ne' da leggere ne' da misurare.
+ *
+ * La comparsa e' un'animazione e non una transizione, perche' da `display:
+ * none` una transizione non parte. Sotto `prefers-reduced-motion` il tooltip
+ * c'e' lo stesso: compare e basta.
+ * ---------------------------------------------------------------------------
+ *
+ * `@media (hover: hover)`: su un telefono non esiste il passaggio del
+ * puntatore, e un tooltip agganciato al tocco resterebbe appeso li' dopo che
+ * il dito se n'e' andato.
+ */
+.strumento__nome {
+  position: absolute;
+  bottom: calc(100% + var(--pad-sm));
+  left: 50%;
+  z-index: 2;
+  display: none;
+  padding: var(--pad-sm) var(--pad);
+  background: var(--black);
+  color: var(--off-white);
+  font-weight: 700;
+  font-size: calc(var(--u) * 12);
+  line-height: 1.5;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .strumento:hover .strumento__nome {
+    display: block;
+    animation: strumento-tooltip var(--hover-time) var(--hover-ease);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strumento:hover .strumento__nome {
+    animation: none;
+  }
+}
+
+@keyframes strumento-tooltip {
+  from {
+    opacity: 0;
+  }
 }
 
 .strumento__logo {

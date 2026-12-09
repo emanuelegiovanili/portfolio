@@ -3322,6 +3322,78 @@ Tre dettagli di resa, tutti misurati:
 cella, e senza nome accessibile per chi non vede lo schermo quella cella e'
 vuota.
 
+### D155. "Web design" nel marquee, e i tooltip sui tool
+
+**Il marquee prende una sesta parola.** Nel frame (250:196) ne ha cinque; il
+committente ha chiesto di aggiungere "Web design", scritto cosi', con la d
+minuscola, mentre il sito altrove scrive "Web Design" — nel mix della home,
+nel titolo dell'ambito in /about e nel tag di /works. Riprodotto come l'ha
+scritto: e' copy sua, e la minuscola e' coerente con "No-coder" che gia' c'e'.
+In coda all'elenco, che in un nastro che gira vuol dire "fra 'Teacher' e di
+nuovo 'UX/UI'": e' una riga da spostare se la vuole altrove.
+
+**E ha fatto saltare fuori un difetto che c'era gia'.** Da fermo — reduced
+motion, o JavaScript che non arriva — sopra i 720 le parole stavano su una
+riga con `justify-content: space-between` e `gap: 0`. Misurato: a 768 la
+sequenza inglese con sei parole misura 893px dentro 728 di spazio utile, e
+senza spazio da distribuire `space-between` non distribuisce niente. Le cinque
+parole visibili si incollavano una all'altra e la sesta finiva oltre il bordo:
+una riga che sembra rotta.
+
+Con cinque parole il conto tornava **al pixel** — 728 dentro 728 — cioe' la
+composizione del Figma stava in piedi perche' non avanzava niente, non perche'
+ci fosse margine.
+
+Ora il `gap` di quel tier e' lo stesso del base, 48, e fa da **minimo**: dove
+lo spazio avanza `space-between` lo distribuisce e non si vede (a 1440 i
+passi sono da 101px, misurati), dove non avanza le parole tengono il loro
+passo e la riga continua oltre lo schermo. Che e' quello che un marquee e' a
+riposo, e quello che il tier base gia' faceva.
+
+#### I tooltip, e lo pseudo-elemento che era gia' occupato
+
+Al passaggio del puntatore sulle celle dei tool compare il nome del tool, in
+un rettangolo nero sopra la cella.
+
+La prima versione era un `::after` con `content: attr(data-nome)`. **Su un
+blocco bordato quello pseudo-elemento e' gia' preso**: e' il filo che gira
+intorno al blocco, disegnato da `.block[data-surface='line']::after` con
+quattro gradienti e un `content: ''`. Dichiararne un altro non lo affianca, lo
+sovrascrive a meta': il `content` del filo vince per specificita' — e il
+tooltip resta senza testo — mentre il fondo nero passa. Risultato in pagina:
+il filo diventava un rettangolo nero sopra la cella. Si vede nello scatto, ed
+e' il motivo per cui ora il tooltip e' un `<span>` vero.
+
+Tre scelte dentro, tutte misurate:
+
+- **`display: none` a riposo**, non `visibility: hidden`. Nascosto con
+  `visibility` il tooltip occupa comunque spazio e resta nell'albero di
+  accessibilita': chi usa un lettore di schermo sentirebbe il nome due volte,
+  una dal `<title>` dell'SVG e una dal tooltip. Con `display: none` a riposo
+  non c'e' niente, ne' da vedere ne' da leggere ne' da misurare.
+- **La comparsa e' un'animazione, non una transizione**: da `display: none`
+  una transizione non parte. Sotto `prefers-reduced-motion` il tooltip c'e' lo
+  stesso, compare e basta.
+- **`@media (hover: hover)`**: su un telefono il passaggio del puntatore non
+  esiste, e un tooltip agganciato al tocco resterebbe appeso li' dopo che il
+  dito se n'e' andato. Chi non ha un puntatore il nome del tool non lo vede —
+  ma il logo e' un marchio, e il nome resta nel `<title>` per chi usa un
+  lettore di schermo.
+
+Il `clip` sulle celle dei tool e' andato via: ritaglia il contenuto lasciando
+due pixel di franchigia al filo (D103), e un tooltip che sta **sopra** la
+cella, da ritagliato, non si vedrebbe mai. Non proteggeva niente — dentro c'e'
+un logo alto 24 o 32 in una cella da 78 o 120.
+
+#### Una nota su `.astro/data-store.json`
+
+Durante questo giro il server di sviluppo ha risposto "Cannot read properties
+of undefined (reading 'map')" su `strumenti`, con il campo regolarmente nei
+tre JSON e la build che lo stampava. La cache della collection era vecchia:
+`liveUrl` c'era, `strumenti` no. Si chiude con `rm -rf .astro`. Non e' un
+difetto del sito — in CI la cache non esiste — ma e' un'ora buttata se uno
+cerca il bug nel codice.
+
 ---
 
 ## 5. Blocchi aperti
