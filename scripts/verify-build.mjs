@@ -285,7 +285,7 @@ try {
    * Si legge l'HTML servito, non il DOM: il blocco e' statico, e passare da un
    * browser aggiungerebbe solo modi di sbagliare.
    */
-  console.log('\nDati strutturati');
+  console.log('\nDati strutturati e titolo di pagina');
   for (const route of ROUTES) {
     /* Quante ne erano fallite prima di questa rotta: la riga di riepilogo si
        stampa solo se non ne sono arrivate altre. Una sonda che scrive "foto
@@ -304,6 +304,22 @@ try {
     } catch (e) {
       fallito(`${route} · il blocco ld+json non e' JSON valido: ${e.message}`);
       continue;
+    }
+
+    /*
+     * Un `h1` per pagina, e con del testo dentro.
+     *
+     * In home il titolo visivo e il titolo semantico sono **due elementi
+     * diversi** da quando il committente ha chiesto di distinguerli (D154):
+     * "Baking Ideas" e' un paragrafo e l'`h1` e' la frase che dice il
+     * mestiere. E' esattamente il tipo di cambio che si rompe in silenzio —
+     * zero `h1`, o due — e che nessuna sonda di pixel puo' vedere.
+     */
+    const titoli = [...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)];
+    if (titoli.length !== 1) {
+      fallito(`${route} ha ${titoli.length} h1 invece di uno`);
+    } else if (titoli[0][1].replace(/<[^>]*>/g, '').trim() === '') {
+      fallito(`${route} ha un h1 vuoto`);
     }
 
     const grafo = dati['@graph'] ?? [];
@@ -359,7 +375,9 @@ try {
     }
 
     if (failures === primaDiQui) {
-      console.log(`  ${route.padEnd(26)} ${grafo.length} nodi · ${social.length} profili · foto ok`);
+      const testoH1 = titoli[0][1].replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+      const breve = testoH1.length > 34 ? `${testoH1.slice(0, 33)}…` : testoH1;
+      console.log(`  ${route.padEnd(26)} ${grafo.length} nodi · ${social.length} profili · h1 "${breve}"`);
     }
   }
 

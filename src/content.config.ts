@@ -7,6 +7,7 @@
  */
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { MAX_STRUMENTI, STRUMENTI } from './lib/strumenti';
 
 /** I tre tag del filtro su /works. `Product` e non `Product Design`: vedi NOTES.md D8. */
 export const WORK_TAGS = ['Web Design', 'Branding', 'Product'] as const;
@@ -34,6 +35,22 @@ const works = defineCollection({
        * "Play now on Spotify" faceva con `href: '#'` prima di D114.
        */
       liveUrl: z.string().url().optional(),
+      /**
+       * I tool con cui il progetto e' stato fatto, nell'ordine in cui vanno
+       * mostrati: una cella ciascuno, sotto la descrizione (473:152 e
+       * seguenti).
+       *
+       * **Obbligatorio, e almeno uno.** La riga di celle sta a righe fisse
+       * della mappa: un progetto che non li dichiara lascerebbe due righe di
+       * griglia vuote in mezzo alla pagina, che e' esattamente il buco appena
+       * chiuso sotto la galleria (D152). Se un progetto davvero non ha tool
+       * da mostrare, la risposta non e' un elenco vuoto: e' una decisione di
+       * disegno su cosa ci va al suo posto.
+       *
+       * Il massimo e' quanti ne entrano in una riga: oltre, la build si ferma
+       * invece di stampare un blocco fuori dalla griglia.
+       */
+      strumenti: z.array(z.enum(STRUMENTI)).min(1).max(MAX_STRUMENTI),
       /**
        * Il case study: il testo del progetto, e la galleria dove c'e'.
        *

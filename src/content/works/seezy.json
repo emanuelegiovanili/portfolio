@@ -8,6 +8,7 @@
   "cover": "../../assets/works/seezy/cover.jpg",
   "coverAlt": "A hand holds a smartphone showing the Seezy map, on a perforated blue background",
   "excerpt": "A map of the city, built by the people who walk it.",
+  "strumenti": ["figma"],
   "caseStudy": {
     "body": [
       "Reporting a dangerous situation happens in the worst possible conditions: in a hurry, one-handed, often while still shaken. Any friction in that moment means the report never exists. In Milan, 40% of crimes already go unreported.",

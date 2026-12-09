@@ -754,6 +754,35 @@
 }
 
 /*
+ * I tool: una cella, un logo, niente etichetta.
+ *
+ * Il logo e' alto 32 a lg e 24 sotto, come ha chiesto il committente, e la
+ * larghezza e' `auto`: i tre marchi hanno proporzioni diverse — 22x32, 29x32,
+ * 32x32 — e fissarne due significherebbe schiacciarne almeno uno.
+ *
+ * L'altezza e' in `--u`, come ogni altra misura del sito: dentro un tier il
+ * logo cresce con la cella invece di restare un sasso di 32 pixel in mezzo a
+ * un blocco che si allarga.
+ */
+.strumento {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--pad);
+}
+
+.strumento__logo {
+  width: auto;
+  height: calc(var(--u) * 24);
+}
+
+@media (min-width: 1200px) {
+  .strumento__logo {
+    height: calc(var(--u) * 32);
+  }
+}
+
+/*
  * "Visit", nell'angolo in basso a destra della copertina.
  *
  * Etichetta e freccia affiancate e centrate insieme, come le voci esterne del

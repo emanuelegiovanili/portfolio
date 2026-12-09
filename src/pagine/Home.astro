@@ -83,13 +83,24 @@ if (SKILLS.some((skill) => !WORK_TAGS.includes(skill.tag))) {
       clip
       data-known-overflow="314:2437 — a base il titolo a 72px chiede 125px dentro 116 di spazio utile"
     >
-      <h1 class="t-display hero-text__title"><Righe testo={t.home.heroTitolo} /></h1>
+      {/*
+        Non e' un `h1`, ed e' una decisione del committente.
+
+        "Baking Ideas" resta il testo grande della home — stesso carattere,
+        stessa misura, stesso posto: non cambia un pixel. Cambia cosa un
+        motore di ricerca legge come titolo della pagina, che ora e' la frase
+        sotto, quella che dice il mestiere. Due cose diverse che prima erano
+        la stessa: il titolo visivo e il titolo semantico (D154).
+      */}
+      <p class="t-display hero-text__title"><Righe testo={t.home.heroTitolo} /></p>
     </Block>
 
     <Block at={homeBlocks.heroDescription} class="hero-desc" clip>
       <div class="hero-desc__copy">
         <p class="hero-desc__lead"><Righe testo={t.home.heroLead} /></p>
-        <p class="t-body hero-desc__body">{t.home.heroCorpo}</p>
+        {/* L'`h1` della home. Vedi il blocco sopra: il titolo della pagina e
+            il testo grande non sono piu' lo stesso elemento. */}
+        <h1 class="t-body hero-desc__body">{t.home.heroCorpo}</h1>
       </div>
 
       {/* Due righe in inglese, una sola in italiano: il frame italiano non

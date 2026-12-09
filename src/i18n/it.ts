@@ -126,13 +126,14 @@ export const it = {
   },
 
   home: {
-    titoloPagina: 'Emanuele Giovanili — Baking Ideas',
-    descrizione: 'UX/UI & Product Designer. Creo esperienze digitali e le porto in vita.',
+    titoloPagina: 'Emanuele Giovanili - Web & Product Designer',
+    descrizione:
+      'Sono un Web e Product Designer: progetto prodotti digitali e siti e li porto online. San Benedetto del Tronto, Italia.',
 
     /** Non si traduce: 416:3192 dice "Baking Ideas" anche in italiano. */
     heroTitolo: ['Baking', 'Ideas'],
     heroLead: ['Esperienze digitali,', 'mai insipide'],
-    heroCorpo: 'Sono un UX/UI e Product Designer: progetto prodotti digitali e siti e li porto online.',
+    heroCorpo: 'Sono un Web e Product Designer: progetto prodotti digitali e siti e li porto online.',
     /** Una riga sola: il frame italiano non ha "Working remotely". */
     heroLuogo: ['San Benedetto del Tronto, Italia'],
     heroProfilo: 'Scopri chi sono',
@@ -170,10 +171,16 @@ export const it = {
     titolo: 'Chi sono',
     bioEtichetta: 'Bio',
     ritrattoAlt: 'Ritratto di Emanuele Giovanili, maglietta viola, seduto su un divano',
-    /** 416:3405 e' un testo solo: diviso sugli stessi tre stacchi dell'inglese. */
+    /*
+     * 416:3405 e' un testo solo, e lo stacco di paragrafo lo decide il
+     * committente: nel testo nuovo ce n'e' **uno**, prima di "Insegno". Due
+     * paragrafi qui e tre in inglese: non e' una svista, sono due testi
+     * diversi scritti da lui in due momenti diversi.
+     *
+     * Il Figma ha ancora il testo vecchio (D154).
+     */
     bio: [
-      'Sono un digital designer e, a dirla tutta, anche un po’ nerd. Mi appassiona tutto ciò che ha un processo chiaro e risultati concreti.',
-      'Lavoro dove si incontrano strategia, design e tecnologia: è lì che le idee prendono una forma pratica. Il vero compito del design è capire: rendere la tecnologia umana e subito chiara per chi la usa.',
+      'Sono un digital designer, e un po’ nerd. Mi appassiona tutto ciò che ha un processo chiaro e un risultato concreto e misurabile. Lavoro dove si incontrano strategia, design e tecnologia: è lì che le idee prendono una forma pratica. Il vero compito del design è capire: rendere la tecnologia umana e subito chiara per chi la usa.',
       'Insegno anche interface design: spiegare il mio lavoro agli studenti è il modo migliore per continuare a migliorarlo.',
     ],
     luogo: 'San Benedetto del Tronto, Marche',
@@ -183,8 +190,13 @@ export const it = {
     settori: [
       {
         titolo: 'Branding',
+        /*
+         * Il testo nuovo del committente finiva con "[...]": ho tenuto la
+         * frase finale di prima, che e' quella che chiude il ragionamento.
+         * E' un'ipotesi dichiarata, non una lettura — vedi D154.
+         */
         corpo:
-          'Un’azienda raramente viene dimenticata perché lavora male: più spesso succede perché non lascia il segno. Quando arriva il momento di scegliere, le persone si ricordano di chi ha un’identità chiara. Per me branding significa questo: far emergere chi sei e farlo restare impresso nella mente dei tuoi clienti.',
+          'Un’azienda può lavorare bene ed essere dimenticata lo stesso. Succede quando di lei non resta niente in testa. Al momento di scegliere, le persone ricordano quello che rappresenti. Per me branding significa questo: far emergere chi sei e farlo restare impresso nella mente dei tuoi clienti.',
       },
       {
         titolo: 'Product design',

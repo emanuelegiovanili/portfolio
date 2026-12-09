@@ -8,6 +8,7 @@
   "coverAlt": "The TAMA caffè site open on a laptop: the opening headline “Rendiamo straordinario l’ordinario” over a photo of hands holding green coffee beans",
   "excerpt": "A specialty coffee ecommerce that doesn’t feel like one.",
   "liveUrl": "https://tamacaffe.com",
+  "strumenti": ["shopify", "figma"],
   "caseStudy": {
     "body": [
       "TAMA Coffee is an artisan roastery with a national following. Its previous ecommerce didn't match the roaster behind it: dated navigation, a catalogue that was hard to explore, and a backend that slowed down every marketing operation.",

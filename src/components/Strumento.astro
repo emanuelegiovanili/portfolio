@@ -1,0 +1,70 @@
+---
+/**
+ * Il logo di un tool, inline nella pagina.
+ *
+ * Letto dal file a build time e stampato nel markup, come fa `Icon.astro` con
+ * lucide: inline e non `<img src>`, che e' la regola del progetto. In piu' qui
+ * serve davvero, perche' il logo deve poter essere **misurato** dalla sonda
+ * della griglia come qualunque altro contenuto del blocco.
+ *
+ * L'SVG tiene le sue `width` e `height` — 22x32, 29x32, 32x32, le stesse del
+ * file — e il CSS gli da' l'altezza del tier con `width: auto`. Il `viewBox`
+ * c'e' in tutti e tre, quindi la proporzione la tiene il browser: nessun logo
+ * schiacciato, qualunque sia l'altezza.
+ *
+ * `role="img"` piu' `<title>`: il logo e' l'unico contenuto della cella e un
+ * SVG senza nome accessibile, per chi non vede lo schermo, e' una cella vuota.
+ */
+import { NOME_STRUMENTO, type Strumento } from '../lib/strumenti';
+
+interface Props {
+  nome: Strumento;
+  class?: string;
+}
+
+const { nome, class: className } = Astro.props;
+
+/*
+ * I file si leggono con `import.meta.glob`, non con `readFileSync`.
+ *
+ * Letti dal disco a runtime, il percorso si risolve rispetto al **modulo
+ * costruito**, che finisce in `dist/chunks/`: in sviluppo funzionava, e la
+ * build si fermava con "manca src/assets/loghi/wordpress.svg" su un file che
+ * c'era. Con il glob i tre SVG entrano nel bundle come stringhe, e non c'e'
+ * piu' nessun percorso da risolvere a mano.
+ */
+const sorgenti = import.meta.glob<string>('../assets/loghi/*.svg', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+const svg = sorgenti[`../assets/loghi/${nome}.svg`];
+if (!svg) {
+  throw new Error(`Strumento: manca src/assets/loghi/${nome}.svg`);
+}
+
+const etichetta = NOME_STRUMENTO[nome];
+
+/*
+ * Gli `id` interni diventano unici per logo.
+ *
+ * Gli SVG esportati dal Figma portano `clip0_474_322` e simili, e due loghi
+ * sulla stessa pagina con lo stesso id si ruberebbero il ritaglio a vicenda —
+ * un difetto che si vede solo se i due loghi capitano insieme. Oggi non
+ * capita, perche' gli id del file sono diversi fra loro; domani basta un
+ * export nuovo. Il prefisso lo toglie di mezzo per sempre.
+ */
+const markup = svg
+  .replace(/\s+/g, ' ')
+  .replace(/id="([^"]+)"/g, `id="${nome}-$1"`)
+  .replace(/url\(#([^)]+)\)/g, `url(#${nome}-$1)`)
+  .replace(
+    '<svg',
+    `<svg data-strumento="${nome}" class="strumento__logo${className ? ` ${className}` : ''}" role="img" focusable="false"`,
+  )
+  .replace(/(<svg[^>]*>)/, `$1<title>${etichetta}</title>`)
+  .trim();
+---
+
+<Fragment set:html={markup} />

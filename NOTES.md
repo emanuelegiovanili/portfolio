@@ -3224,6 +3224,104 @@ Ultimo dettaglio, piccolo e dello stesso stampo di D152: la riga di riepilogo
 si stampa solo se quella rotta non ha fallito. Una sonda che scrive "foto ok"
 sotto il proprio FALLITO e' lo stesso difetto, in miniatura.
 
+### D154. Copy nuova, un `h1` che si stacca dal titolo grande, e i tool dei progetti
+
+Quattro richieste in un giro solo. Le prime tre sono testo, l'ultima e' un
+pezzo di pagina che prima non c'era.
+
+**La home cambia mestiere.** Titolo, frase d'apertura e `description` italiane
+dicono "Web e Product Designer" dove dicevano "UX/UI". Il committente ha
+chiesto esplicitamente di **non toccare l'inglese**: da oggi le due lingue
+dichiarano due mestieri diversi, in home e nei dati strutturati, ed e' una sua
+decisione, non una traduzione mancata (B33).
+
+Il titolo che ha mandato ha un trattino semplice — "Emanuele Giovanili - Web &
+Product Designer" — mentre ogni altro titolo del sito usa la lineetta lunga
+("About — Emanuele Giovanili"). Riprodotto com'e': e' copy sua, e lui le
+lineette lunghe le evita apposta.
+
+**L'`h1` non e' piu' il testo grande.** Era "Baking Ideas"; ora e' la frase che
+dice il mestiere, e "Baking Ideas" e' un `<p>` con le stesse classi. **Non
+cambia un pixel**: le due classi avevano gia' `margin: 0`, misurato prima e
+dopo. Cambia solo cosa un motore di ricerca legge come titolo della pagina.
+
+E' un cambio che si rompe in silenzio — zero `h1`, due `h1`, un `h1` vuoto — e
+che nessuna sonda di pixel puo' vedere, quindi `verify:build` ora conta gli
+`h1` di ogni rotta e ne stampa il testo. Le quattordici righe del report sono
+anche il modo piu' rapido per vedere la struttura dei titoli di tutto il sito.
+
+**La bio italiana** e' quella nuova, due paragrafi invece di tre: lo stacco lo
+decide chi scrive, e nel testo che ha mandato ce n'e' uno solo. La frase
+cominciava con "avoro dove si incontrano": una L caduta. Qui c'e' "Lavoro",
+segnalato al committente — una lettera persa a inizio parola non e' una scelta
+di stile come il punto isolato di §3.5, e' un refuso di trascrizione.
+
+**La card Branding** prende le tre frasi nuove e **tiene l'ultima di prima**
+("Per me branding significa questo: ..."), come ha confermato lui: il suo
+messaggio finiva con "[...]".
+
+Il Figma non e' allineato su nessuno di questi testi: 416:3413 ha ancora il
+branding vecchio, 416:3405 la bio vecchia. Come per D150, il file e il sito
+divergono, e la prossima lettura del frame rimettera' la versione vecchia
+credendo di correggere (B34).
+
+#### I tool di ogni progetto
+
+Nel frame 310:1614 sono comparse tre celle sotto la descrizione, 473:152,
+473:224 e 473:249, con i loghi di Shopify, WordPress e Figma alti 32. Il
+committente: "in figma li ho riportati tutti per dimostrazione" — quindi
+l'elenco vero sta nel JSON di ogni progetto, non nel frame. Seezy: Figma.
+Noranutrizione: WordPress e Figma. TAMA: Shopify e Figma.
+
+**Riga 16 e non 15.** Nel frame le celle stanno attaccate sotto il testo, che
+li' e' alto cinque righe; qui il testo ne occupa sei (la riga in piu' di
+`workBody`, presa quando il committente ha mandato testi piu' lunghi). Resta
+il rapporto — attaccate sotto la descrizione — e cambia il numero.
+
+A base un frame non c'e': le celle diventano 2x2 come ogni comando quadrato del
+sito sotto i 1200, sulle due righe subito dopo il testo chiuso, e il logo e'
+alto 24 come ha chiesto lui. La galleria scende di due righe, e il footer
+dietro di lei da se' (`workFooterRows`).
+
+**`strumenti` e' obbligatorio** nello schema della collection, da uno a
+quattro. Non e' pedanteria: la riga sta a righe fisse della mappa, e un
+progetto che non li dichiarasse lascerebbe due righe di griglia vuote in mezzo
+alla pagina — lo stesso buco chiuso sotto la galleria in D152. Quattro e' quanti
+ne entrano in una riga: il quinto fermerebbe la build invece di uscire dalla
+griglia.
+
+#### I loghi: inline, dal file, non ridisegnati
+
+Sono gli SVG esportati dal committente dal suo file. Non li ho ridisegnati e
+non ne ho preso i tracciati da un pacchetto di icone: i marchi altrui si
+riproducono come li da' chi li possiede, e le versioni di `simple-icons` sono
+a tinta unita mentre il Figma li vuole a colori.
+
+Non ho potuto scaricarli io: `www.figma.com` e' fuori dalla policy di uscita e
+il proxy risponde 403 al CONNECT (B1). Ho creato l'ambiente
+`portfolio-emanuelegiovanili`, che quell'host ce l'ha, ma **una sessione in
+corso non ci si puo' spostare**: da oggi gli asset del Figma sono raggiungibili
+dalla prossima sessione che parte su quell'ambiente, non da questa.
+
+Tre dettagli di resa, tutti misurati:
+
+- **`import.meta.glob` e non `readFileSync`.** Letto dal disco a runtime, il
+  percorso si risolve rispetto al modulo **costruito**, che finisce in
+  `dist/chunks/`: in sviluppo funzionava e la build si fermava con "manca
+  src/assets/loghi/wordpress.svg" su un file che c'era.
+- **Gli `id` interni diventano unici per logo** (`figma-clip0_474_322`). Gli
+  export del Figma portano `clip0_...` e due loghi con lo stesso id sulla
+  stessa pagina si ruberebbero il ritaglio a vicenda. Oggi non succede; domani
+  basta un export nuovo.
+- **`width: auto`, altezza in `--u`.** I tre marchi hanno proporzioni diverse —
+  22x32, 29x32, 32x32 — e fissare anche la larghezza ne schiaccerebbe almeno
+  uno. Misurato in pagina: a 1440 Figma esce 22x32 e WordPress 32x32, a 390
+  16,5x24 e 24x24.
+
+`role="img"` piu' `<title>` con il nome: il logo e' l'unico contenuto della
+cella, e senza nome accessibile per chi non vede lo schermo quella cella e'
+vuota.
+
 ---
 
 ## 5. Blocchi aperti
@@ -3256,3 +3354,6 @@ sotto il proprio FALLITO e' lo stesso difetto, in miniatura.
 | B30 | **Il testo aperto non ha un comando per richiudersi** | Aperto, "Continua a leggere" sparisce — il frame non ne disegna un secondo — e per richiudere si clicca sul testo, senza che niente lo dica. Scrivere "Mostra meno" vorrebbe dire inventare copy, e la copy non la scrivo io. Serve la parola del committente, o un frame |
 | B31 | **Il titolo della pagina progetto e' il nome del progetto, e a base lo spazio e' quello che e'** | A 31px il nome piu' lungo di oggi, "Noranutrizione", chiede 264px dentro 270 (D152). Da una quindicina di lettere in su non ci sta piu', e limare un altro punto non e' la risposta: il blocco e' largo otto colonne, cioe' tutta la pagina, e il frame base e' disegnato su "Seezy". Serve una decisione — titolo su due righe con un blocco piu' alto, o un nome breve per i progetti lunghi |
 | B32 | **Il JSON-LD dice cose che in pagina non ci sono** | Tre punti, tutti del testo fornito dal committente (D153). La `description` della persona non compare da nessuna parte sul sito. Il catalogo dei servizi ne elenca quattro — UX/UI, siti, e-commerce, design system — mentre /about ne racconta tre, e fra questi c'e' **Branding**, che nel catalogo non c'e'. `ProfessionalService` e' un sottotipo di attivita' locale e non dichiara ne' telefono ne' email, che pero' sono gia' pubblici su /contact. Nessuna delle tre e' un errore che rompe qualcosa: sono scostamenti fra quello che il sito mostra e quello che dichiara ai motori, e li decide lui |
+| B33 | **Le due lingue dichiarano due mestieri diversi** | L'italiano dice "Web e Product Designer" in home e nella description, l'inglese dice ancora "UX/UI & Product Designer" li' e nei dati strutturati (`jobTitle`, e la descrizione del nodo Person). E' una decisione del committente — "inglese lasciamo invariato" — non una traduzione mancata. Il giorno che cambia idea sono quattro stringhe: `en.ts` (titoloPagina, descrizione, heroCorpo) e `schema.ts` |
+| B34 | **Il Figma non ha i testi nuovi** | 416:3413 ha ancora la card Branding vecchia, 416:3405 la bio vecchia, e il frame della home il titolo vecchio (D154). Come per D150: il file e il sito divergono, e la prossima lettura del frame rimettera' la versione vecchia credendo di correggere |
+| B35 | **Gli asset del Figma restano fuori portata da questa sessione** | `www.figma.com` non e' nella policy di uscita del Default. L'ambiente `portfolio-emanuelegiovanili` ce l'ha, ma una sessione in corso non ci si puo' spostare: va scelto dal menu degli ambienti **all'avvio** di una sessione. Finche' non succede, i loghi e le immagini del file li esporta il committente (D154) |

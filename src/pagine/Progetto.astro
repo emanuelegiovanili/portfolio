@@ -31,9 +31,10 @@ import Footer from '../components/Footer.astro';
 import Icon from '../components/Icon.astro';
 import WorkCard from '../components/WorkCard.astro';
 import VisitButton from '../components/VisitButton.astro';
+import Strumento from '../components/Strumento.astro';
 import PrimaryButton from '../components/PrimaryButton.astro';
 import { headerMap } from '../lib/blocks/chrome';
-import { galleryAt, workBlocks, workFooterMap, workTagAt } from '../lib/blocks/pages';
+import { galleryAt, strumentoAt, workBlocks, workFooterMap, workTagAt } from '../lib/blocks/pages';
 import { pathFor, type Locale } from '../i18n';
 import { dizionario } from '../i18n/dizionario';
 import { contenutoProgetto } from '../lib/progetti';
@@ -61,6 +62,8 @@ const workFooter = workFooterMap(blocks.length);
 
 const tagAt = Object.fromEntries(work.data.tags.map((tag, i) => [tag, workTagAt(i)]));
 const galleryPlacements = blocks.map((_, i) => galleryAt(i));
+const strumenti = work.data.strumenti;
+const strumentiPlacements = strumenti.map((_, i) => strumentoAt(i));
 const relatedAt = [workBlocks.workRelatedOne, workBlocks.workRelatedTwo];
 
 const map = {
@@ -68,6 +71,7 @@ const map = {
   ...workBlocks,
   ...Object.fromEntries(Object.entries(tagAt).map(([k, v]) => [`tag-${k}`, v])),
   ...Object.fromEntries(galleryPlacements.map((v, i) => [`gallery-${i}`, v])),
+  ...Object.fromEntries(strumentiPlacements.map((v, i) => [`strumento-${i}`, v])),
   ...Object.fromEntries(related.map((w, i) => [`related-${w.id}`, relatedAt[i]])),
   ...workFooter,
 };
@@ -142,6 +146,23 @@ const map = {
           </details>
         </Block>
       )
+    }
+
+    {/*
+      I tool, una cella per logo, subito sotto la descrizione.
+
+      Vengono **dopo** il blocco del testo anche nel markup, e non per
+      estetica: a base il testo cresce quando si apre "Continua a leggere", e
+      tutto quello che lo segue nel DOM scende con lui (`.work-body ~ .block`
+      in pages.css). Un blocco scritto prima resterebbe dov'era, con il testo
+      aperto sopra.
+    */}
+    {
+      strumenti.map((nome, i) => (
+        <Block at={strumentiPlacements[i]} class="strumento" clip>
+          <Strumento nome={nome} />
+        </Block>
+      ))
     }
 
     {

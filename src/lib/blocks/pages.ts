@@ -259,6 +259,28 @@ export const workBlocks = mdComeBase({
   workViewAll: { lg: [7, 41, 2, 1] },
 } as const satisfies LayoutMap);
 
+/**
+ * La riga dei tool, subito sotto la descrizione.
+ *
+ * Nel frame (473:152, 473:224, 473:249) sono tre celle 1x1 alle colonne 8, 9
+ * e 10, **riga 15**: attaccate sotto il blocco del testo, che li' e' alto
+ * cinque righe. Qui il testo ne occupa sei (vedi `workBody`), quindi la riga
+ * e' la 16: cambia il numero, non il rapporto — restano attaccate sotto la
+ * descrizione, che e' quello che il disegno dice.
+ *
+ * A base e md non c'e' un frame: le celle diventano 2x2 come ogni comando
+ * quadrato del sito sotto i 1200, e stanno sulle due righe subito dopo il
+ * testo chiuso. Il logo e' alto 24 invece di 32, come ha chiesto il
+ * committente.
+ */
+export function strumentoAt(index: number): LayoutMap[string] {
+  return {
+    base: [2 + index * 2, 25, 2, 2],
+    md: [2 + index * 2, 25, 2, 2],
+    lg: [8 + index, 16, 1, 1],
+  };
+}
+
 /** I due tag, celle 1x1 adiacenti a partire da col 8. */
 export function workTagAt(index: number): LayoutMap[string] {
   return {
@@ -289,6 +311,9 @@ const GALLERY_SLOTS = [
  * dalla ventiseiesima (397:765, 397:767, 397:769, 397:772, 397:776). Su una
  * colonna sola `wide` e `half` non vogliono dire niente.
  *
+ * Le righe partono dalla 28 e non dalla 26 da quando sotto la descrizione
+ * c'e' la riga dei tool, che a base occupa la 25 e la 26 (`strumentoAt`).
+ *
  * **Otto per cinque, non otto per otto.** Il frame li disegna quadrati, ma le
  * immagini dei progetti sono tutte 16:9 (B9) e `object-fit: cover` dentro un
  * quadrato ne buttava via il 44% della larghezza: misurato, 554px di immagine
@@ -299,7 +324,7 @@ const GALLERY_SLOTS = [
  * rapporto 2,0) ne tagliano l'11% in altezza. Il committente ha scelto la
  * riga in piu'. Vedi D152.
  */
-const GALLERY_BASE = [26, 32, 38, 44, 50] as const;
+const GALLERY_BASE = [28, 34, 40, 46, 52] as const;
 
 /** Quante righe e' alto a base e md ciascuno dei riquadri qui sopra. */
 const GALLERY_R_BASE = 5;
