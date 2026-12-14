@@ -35,7 +35,7 @@
  * dove il disegno manda a capo, il capo e' un dato, non markup.
  */
 
-import { CONTACT_EMAIL } from '../lib/site';
+import { CONTACT_EMAIL, MARCHIO, titoloConMarchio } from '../lib/site';
 
 export const en = {
   comune: {
@@ -130,12 +130,22 @@ export const en = {
   },
 
   home: {
-    titoloPagina: 'Emanuele Giovanili — Baking Ideas',
-    descrizione: 'UX/UI & Product Designer, creating digital experiences and bringing them to life.', // (mia, era in italiano)
+    /*
+     * Titolo, `description` e frase d'apertura sono quelli decisi dal
+     * committente nella sua tabella, copiati alla lettera. L'unico scostamento
+     * e' l'apostrofo: la tabella ha quello dritto, qui c'e' quello tipografico
+     * come in ogni altra stringa inglese del sito ("Let’s", "Don’t"). Vedi
+     * D156.
+     */
+    titoloPagina: MARCHIO,
+    descrizione:
+      'I’m a Web and Product Designer: I design digital products and websites, and I bring them online. Based in San Benedetto del Tronto, Italy.',
 
     heroTitolo: ['Baking', 'Ideas'],
     heroLead: ['Never tasteless', 'digital experiences'],
-    heroCorpo: 'I’m a UX/UI & Product Designer, creating digital experiences and bringing them to life.',
+    /** L'`h1` della home: vedi Home.astro e D154. */
+    heroCorpo:
+      'I’m a Web and Product Designer: I design digital products and websites, and I bring them online.',
     /**
      * Due righe in inglese. Il frame italiano ne ha **una sola**: li' "Working
      * remotely" non c'e'. E' una differenza di contenuto, non di traduzione, e
@@ -173,7 +183,7 @@ export const en = {
   },
 
   about: {
-    titoloPagina: 'About — Emanuele Giovanili',
+    titoloPagina: titoloConMarchio('About'),
     descrizione: 'Who I am, how I work and what I care about.', // (mia, era in italiano)
 
     titolo: 'About',
@@ -229,7 +239,7 @@ export const en = {
   },
 
   works: {
-    titoloPagina: 'Works — Emanuele Giovanili',
+    titoloPagina: titoloConMarchio('Works'),
     descrizione: 'Branding, web design and product design projects.', // (mia, era in italiano)
     titolo: 'My work',
     /** Il contatore dice 4 nel Figma con tre progetti: vedi NOTES.md §3.1. */
@@ -237,7 +247,7 @@ export const en = {
   },
 
   contatti: {
-    titoloPagina: 'Contact — Emanuele Giovanili',
+    titoloPagina: titoloConMarchio('Contact'),
     descrizione: 'Tell me what you have in mind.', // (mia, era in italiano)
     titolo: 'Let’s work together',
     /**

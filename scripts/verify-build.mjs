@@ -23,6 +23,9 @@ import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:net';
 import { chromium } from 'playwright';
 import { waitForServer, CHROMIUM } from './dev-server.mjs';
+/* La firma dei titoli dalla sua costante: scriverla di nuovo qui vorrebbe dire
+   che la sonda passa anche quando le due copie divergono. */
+import { MARCHIO } from '../src/lib/site.ts';
 
 /** Le route pubbliche: le stesse che la build produce, meno quelle di debug. */
 /*
@@ -285,7 +288,7 @@ try {
    * Si legge l'HTML servito, non il DOM: il blocco e' statico, e passare da un
    * browser aggiungerebbe solo modi di sbagliare.
    */
-  console.log('\nDati strutturati e titolo di pagina');
+  console.log('\nDati strutturati, titolo, anteprima social');
   for (const route of ROUTES) {
     /* Quante ne erano fallite prima di questa rotta: la riga di riepilogo si
        stampa solo se non ne sono arrivate altre. Una sonda che scrive "foto
@@ -321,6 +324,53 @@ try {
     } else if (titoli[0][1].replace(/<[^>]*>/g, '').trim() === '') {
       fallito(`${route} ha un h1 vuoto`);
     }
+
+    /*
+     * Il titolo finisce con la firma, e l'anteprima social dice le stesse
+     * cose del `<head>`.
+     *
+     * Sono due invarianti che nessuno vede guardando la pagina: un titolo che
+     * dimentica la firma si nota solo nei risultati di ricerca, e un
+     * `og:title` che diverge dal `<title>` si nota solo quando qualcun altro
+     * incolla il tuo link da qualche parte. Il `<title>` si legge **dentro**
+     * `<head>`, perche' nel corpo ce ne sono altri: i loghi dei tool sono SVG,
+     * e ogni SVG ha il suo `<title>`.
+     */
+    const testa = html.match(/<head>([\s\S]*?)<\/head>/)?.[1] ?? '';
+    const titolo = testa.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? '';
+    const decodifica = (t) =>
+      t.replace(/&#38;|&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"');
+    if (!decodifica(titolo).endsWith(MARCHIO)) {
+      fallito(`${route} · il titolo non finisce con "${MARCHIO}": "${decodifica(titolo)}"`);
+    }
+
+    const meta = (attr, nome) =>
+      testa.match(new RegExp(`<meta ${attr}="${nome}" content="([^"]*)"`))?.[1];
+    const descrizione = meta('name', 'description');
+    const coppie = [
+      ['og:title', meta('property', 'og:title'), titolo],
+      ['og:description', meta('property', 'og:description'), descrizione],
+      ['og:url', meta('property', 'og:url'), testa.match(/<link rel="canonical" href="([^"]*)"/)?.[1]],
+    ];
+    /*
+     * Si confrontano i valori **decodificati**.
+     *
+     * La stessa `&` esce `&amp;` dentro `<title>` e `&#38;` dentro un
+     * attributo `content`: sono due serializzazioni legittime dello stesso
+     * carattere, e confrontando le stringhe grezze la sonda falliva su tutte
+     * e quattordici le rotte con un titolo che era giusto.
+     */
+    for (const [nome, valore, atteso] of coppie) {
+      if (valore === undefined) fallito(`${route} · manca ${nome}`);
+      else if (decodifica(valore) !== decodifica(atteso ?? '')) {
+        fallito(`${route} · ${nome} dice "${valore}", il <head> dice "${atteso}"`);
+      }
+    }
+    if (meta('name', 'twitter:card') !== 'summary_large_image') {
+      fallito(`${route} · twitter:card non e' summary_large_image`);
+    }
+    if (!meta('property', 'og:locale')) fallito(`${route} · manca og:locale`);
+    if (!meta('name', 'color-scheme')) fallito(`${route} · manca il meta color-scheme`);
 
     const grafo = dati['@graph'] ?? [];
     const idAttesi = ['#person', '#service', '#website'];
@@ -377,7 +427,9 @@ try {
     if (failures === primaDiQui) {
       const testoH1 = titoli[0][1].replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
       const breve = testoH1.length > 34 ? `${testoH1.slice(0, 33)}…` : testoH1;
-      console.log(`  ${route.padEnd(26)} ${grafo.length} nodi · ${social.length} profili · h1 "${breve}"`);
+      console.log(
+        `  ${route.padEnd(26)} ${grafo.length} nodi · ${social.length} profili · og ok · h1 "${breve}"`,
+      );
     }
   }
 

@@ -33,6 +33,7 @@ import WorkCard from '../components/WorkCard.astro';
 import VisitButton from '../components/VisitButton.astro';
 import Strumento from '../components/Strumento.astro';
 import { NOME_STRUMENTO } from '../lib/strumenti';
+import { titoloConMarchio } from '../lib/site';
 import PrimaryButton from '../components/PrimaryButton.astro';
 import { headerMap } from '../lib/blocks/chrome';
 import { galleryAt, strumentoAt, workBlocks, workFooterMap, workTagAt } from '../lib/blocks/pages';
@@ -81,7 +82,7 @@ const map = {
 <Base
   locale={locale}
   percorso={`/works/${work.id}`}
-  title={`${work.data.title} — Emanuele Giovanili`}
+  title={titoloConMarchio(work.data.title)}
   description={testo.excerpt}
 >
   <Grid map={map} tiers={['base', 'md', 'lg']} class="work-grid">

@@ -48,6 +48,16 @@ export const DEFAULT_LOCALE: Locale = 'en';
 export const HTML_LANG: Record<Locale, string> = { en: 'en', it: 'it' };
 
 /**
+ * La lingua come la vuole Open Graph: lingua **e paese**, con l'underscore.
+ *
+ * Non e' lo stesso valore di `hreflang`, che vuole il solo codice di lingua.
+ * Due tabelle e non una perche' sono due formati di due specifiche diverse, e
+ * derivare l'uno dall'altro con una concatenazione e' il genere di scorciatoia
+ * che regge finche' non arriva una lingua che non segue la regola.
+ */
+export const OG_LOCALE: Record<Locale, string> = { en: 'en_US', it: 'it_IT' };
+
+/**
  * L'indirizzo di una pagina interna nella lingua data.
  *
  * `percorso` e' sempre quello inglese, con la barra iniziale: e' la forma in

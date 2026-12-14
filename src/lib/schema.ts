@@ -32,7 +32,7 @@
  * (e' la ragione per cui `CONTACT_EMAIL` sta in un posto solo).
  * ---------------------------------------------------------------------------
  */
-import { SITE_NAME, SOCIAL } from './site';
+import { CONTACT_EMAIL, CONTACT_PHONE, SITE_NAME, SOCIAL } from './site';
 
 export interface DatiStrutturatiOpzioni {
   /** La radice del sito, assoluta e con la barra finale. */
@@ -41,11 +41,18 @@ export interface DatiStrutturatiOpzioni {
   immagine: string;
 }
 
-/** L'indirizzo postale, uguale nei due nodi che lo dichiarano. */
+/**
+ * L'indirizzo postale, uguale nei due nodi che lo dichiarano.
+ *
+ * `addressRegion` e' **AP**, la sigla della provincia, e non "Marche" come
+ * stava prima: schema.org chiede la suddivisione amministrativa di primo
+ * livello sotto il paese, e per l'Italia nei dati locali e' la provincia. Lo
+ * ha indicato il committente.
+ */
 const INDIRIZZO = {
   '@type': 'PostalAddress',
   addressLocality: 'San Benedetto del Tronto',
-  addressRegion: 'Marche',
+  addressRegion: 'AP',
   addressCountry: 'IT',
 } as const;
 
@@ -66,12 +73,25 @@ export function datiStrutturati({ radice, immagine }: DatiStrutturatiOpzioni) {
         '@type': 'Person',
         '@id': persona,
         name: SITE_NAME,
-        jobTitle: 'UX/UI & Product Designer',
+        /*
+         * Tre, non uno, e nessuno dei tre e' decorativo.
+         *
+         * Sono i tre modi con cui il committente viene cercato. "UX/UI
+         * Designer" resta qui anche se dal copy visibile e' uscito: e' un
+         * cambio di posizionamento verso il cliente diretto, non un mestiere
+         * che ha smesso di fare, e chi lo cerca con quelle due sigle deve
+         * continuare a trovarlo.
+         */
+        jobTitle: ['Web Designer', 'Product Designer', 'UX/UI Designer'],
         description:
           'Freelance UX/UI and product designer who designs and builds digital experiences: websites, apps and platforms for startups and SMEs.',
         url: radice,
         image: immagine,
         address: INDIRIZZO,
+        /* Gli stessi recapiti che stanno in pagina su /contact, dalle costanti
+           da cui li prende anche il form. */
+        email: CONTACT_EMAIL,
+        telephone: CONTACT_PHONE,
         knowsLanguage: ['it', 'en'],
         knowsAbout: [
           'UX design',
@@ -84,17 +104,12 @@ export function datiStrutturati({ radice, immagine }: DatiStrutturatiOpzioni) {
           'Figma',
         ],
         /*
-         * I primi due sono gli stessi link del footer, presi da `site.ts`:
-         * se un profilo cambia indirizzo, cambia anche qui. Gli altri due non
-         * sono in pagina da nessuna parte, e vanno bene lo stesso — `sameAs`
-         * serve proprio a dichiarare profili che il sito non linka.
+         * L'elenco sta tutto in `SOCIAL`, in `site.ts`, e qui non si aggiunge
+         * niente a mano: e' la richiesta del committente, perche' quell'elenco
+         * cambiera'. Contra e Malt c'erano e li ha tolti lui; Twine non entra
+         * finche' dichiara una localita' sbagliata e non linka il sito.
          */
-        sameAs: [
-          SOCIAL.linkedin,
-          SOCIAL.instagram,
-          'https://contra.com/emanuele_giovanili_g8r2je5w',
-          'https://www.malt.com/profile/emanuelegiovanili',
-        ],
+        sameAs: Object.values(SOCIAL),
       },
       {
         '@type': 'ProfessionalService',

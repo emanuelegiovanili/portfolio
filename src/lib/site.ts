@@ -3,6 +3,32 @@
 export const SITE_NAME = 'Emanuele Giovanili';
 
 /**
+ * La firma che chiude **ogni** titolo di pagina.
+ *
+ * Prima non esisteva: ogni titolo era una stringa intera nel dizionario, e la
+ * firma stava scritta sette volte — sei nei dizionari e una dentro
+ * `Progetto.astro`. Nessuno la chiamava "suffisso" perche' non c'era niente da
+ * chiamare: c'erano sette copie che potevano divergere, e il modo in cui lo si
+ * scopre e' un titolo diverso dagli altri su una pagina sola.
+ *
+ * Il valore e' quello deciso dal committente, in tutte e due le lingue: e' il
+ * suo nome e il suo mestiere, e non si traduce.
+ */
+export const MARCHIO = 'Emanuele Giovanili - Web & Product Designer';
+
+/**
+ * Il titolo di una pagina interna: il suo nome, poi la firma.
+ *
+ * La home non la usa — li' il titolo **e'** la firma, senza nome di pagina
+ * davanti. `verify:build` controlla che ogni titolo del sito finisca con
+ * `MARCHIO`, cosi' una pagina nuova che se la dimentica non arriva in
+ * produzione.
+ */
+export function titoloConMarchio(nome: string): string {
+  return `${nome} — ${MARCHIO}`;
+}
+
+/**
  * L'indirizzo di contatto: quello a cui arriva il form **e** quello mostrato
  * su /contact.
  *
@@ -25,11 +51,47 @@ export const SITE_NAME = 'Emanuele Giovanili';
  */
 export const CONTACT_EMAIL = 'hello@emanuelegiovanili.com';
 
-/** URL dei profili social. Non sono nel Figma: forniti dal committente. */
+/**
+ * Il telefono, nella forma che va nei dati strutturati.
+ *
+ * In pagina su /contact si legge `+39 3313521295`, com'e' nel Figma. Qui ha
+ * gli spazi perche' e' la forma che il committente ha dato per `telephone`.
+ * Due forme dello stesso numero: e' voluto, ed e' segnalato — se un giorno il
+ * numero cambia, cambia in due posti.
+ */
+export const CONTACT_PHONE = '+39 331 352 1295';
+
+/**
+ * I profili esterni, in un posto solo.
+ *
+ * Li usano i link del footer **e** `sameAs` nei dati strutturati, che e' il
+ * punto in cui un motore di ricerca capisce che quei profili e questo sito
+ * sono la stessa persona. Il committente ha chiesto esplicitamente che
+ * l'elenco stia in un posto solo perche' cambiera'.
+ *
+ * Fuori restano per ora Contra e Malt — c'erano in `sameAs` e li ha tolti lui
+ * — e Twine, che dichiara la localita' sbagliata e non linka il sito: ci
+ * entra quando e' corretto, o mai.
+ */
 export const SOCIAL = {
-  linkedin: 'https://www.linkedin.com/in/emanuele-giovanili/',
-  instagram: 'https://www.instagram.com/whereisemanuelegiovanili/',
+  linkedin: 'https://www.linkedin.com/in/emanuele-giovanili',
+  instagram: 'https://www.instagram.com/whereisemanuelegiovanili',
 } as const;
+
+/**
+ * L'immagine che si vede quando qualcuno incolla un link del sito.
+ *
+ * **Non c'e' ancora.** Serve un 1200x630: nel repository non ce n'e' uno:
+ * le copertine dei progetti sono 1920x1080 (16:9, non 1.91:1) e la foto della
+ * scrivania e' 961x601, troppo piccola. Decidere se ritagliarne una o farne
+ * una dedicata, e con che testo sopra, e' una decisione del committente.
+ *
+ * Finche' e' `null` i tag `og:image` e `twitter:image` non si stampano: un
+ * `og:image` che punta a un file che non c'e' e' peggio che non averlo —
+ * l'anteprima resta vuota e il motore se lo segna.
+ */
+export const OG_IMAGE: { percorso: string; larghezza: number; altezza: number; alt: string } | null =
+  null;
 
 /** Un href ancora da riempire, per non pubblicare un link che non porta da nessuna parte. */
 export function isPlaceholder(href: string): boolean {

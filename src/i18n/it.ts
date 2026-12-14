@@ -38,7 +38,7 @@
  * Sono differenze di contenuto fra le due lingue, riprodotte come stanno.
  */
 
-import { CONTACT_EMAIL } from '../lib/site';
+import { CONTACT_EMAIL, MARCHIO, titoloConMarchio } from '../lib/site';
 import type { Dizionario } from './en';
 
 export const it = {
@@ -126,7 +126,7 @@ export const it = {
   },
 
   home: {
-    titoloPagina: 'Emanuele Giovanili - Web & Product Designer',
+    titoloPagina: MARCHIO,
     descrizione:
       'Sono un Web e Product Designer: progetto prodotti digitali e siti e li porto online. San Benedetto del Tronto, Italia.',
 
@@ -166,7 +166,7 @@ export const it = {
   },
 
   about: {
-    titoloPagina: 'Chi sono — Emanuele Giovanili',
+    titoloPagina: titoloConMarchio('Chi sono'),
     descrizione: 'Chi sono, come lavoro e cosa mi interessa.',
 
     titolo: 'Chi sono',
@@ -232,7 +232,7 @@ export const it = {
   },
 
   works: {
-    titoloPagina: 'Portfolio — Emanuele Giovanili',
+    titoloPagina: titoloConMarchio('Portfolio'),
     descrizione: 'Progetti di branding, web design e product design.',
     titolo: 'Portfolio',
     /** 423:313 dice "All" anche in italiano, come i tag. */
@@ -240,7 +240,7 @@ export const it = {
   },
 
   contatti: {
-    titoloPagina: 'Contatti — Emanuele Giovanili',
+    titoloPagina: titoloConMarchio('Contatti'),
     descrizione: 'Scrivimi: raccontami cosa hai in mente.',
     titolo: 'Lavoriamo insieme',
     telefono: '+39 3313521295',

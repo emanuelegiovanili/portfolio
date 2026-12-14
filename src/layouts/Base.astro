@@ -7,7 +7,8 @@ import MegaMenu from '../components/MegaMenu.astro';
 import StickyHeader from '../components/StickyHeader.astro';
 import ritratto from '../assets/about/portrait.jpg';
 import { datiStrutturati } from '../lib/schema';
-import { DEFAULT_LOCALE, HTML_LANG, alternates, pathFor, type Locale } from '../i18n';
+import { DEFAULT_LOCALE, HTML_LANG, OG_LOCALE, alternates, pathFor, type Locale } from '../i18n';
+import { OG_IMAGE, SITE_NAME } from '../lib/site';
 
 interface Props {
   title: string;
@@ -73,6 +74,25 @@ const canonico = percorso ? assoluto(pathFor(locale, percorso)) : undefined;
  * aggiornare a mano.
  */
 const schema = datiStrutturati({ radice: assoluto('/'), immagine: assoluto(ritratto.src) });
+
+/*
+ * L'anteprima social, da **un posto solo**.
+ *
+ * Titolo e descrizione non si riscrivono: sono gli stessi `title` e
+ * `description` che la pagina gia' passa, e devono restarlo. Un `og:title`
+ * copiato a mano e' un titolo che un giorno dira' una cosa diversa da quello
+ * che sta nel `<head>`, e nessuno se ne accorge perche' l'anteprima la vede
+ * solo chi incolla il link altrove.
+ *
+ * L'indirizzo e' il canonico della pagina, assoluto: gli stessi due requisiti
+ * di `canonical`, e la stessa riga che li soddisfa.
+ *
+ * L'immagine e' facoltativa finche' non c'e' (vedi `OG_IMAGE` in site.ts):
+ * senza file, i tag non si stampano.
+ */
+const anteprima = OG_IMAGE
+  ? { ...OG_IMAGE, href: assoluto(OG_IMAGE.percorso) }
+  : null;
 ---
 
 <!doctype html>
@@ -80,6 +100,18 @@ const schema = datiStrutturati({ radice: assoluto('/'), immagine: assoluto(ritra
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/*
+      Il sito ha un tema solo, chiaro: nessuna regola `prefers-color-scheme` in
+      tutto il CSS, e i token sono tarati sull'off-white del Figma. Dichiararlo
+      serve al browser per i controlli di sistema — barre di scorrimento,
+      campi del form, menu a tendina — che altrimenti su un sistema in tema
+      scuro escono scuri dentro una pagina chiara.
+
+      La proprieta' CSS `color-scheme: light` c'e' gia' su `:root`
+      (tokens.css): questo meta e' l'altra meta', e vale anche prima che il
+      foglio di stile arrivi.
+    */}
+    <meta name="color-scheme" content="light" />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
     {noindex && <meta name="robots" content="noindex, nofollow" />}
@@ -91,6 +123,45 @@ const schema = datiStrutturati({ radice: assoluto('/'), immagine: assoluto(ritra
       ))
     }
     {percorso && <link rel="alternate" hreflang="x-default" href={assoluto(percorso)} />}
+
+    {
+      /*
+       * Open Graph e Twitter, solo dove la pagina e' indicizzabile: una route
+       * di debug non deve avere un'anteprima, per la stessa ragione per cui ha
+       * `noindex`.
+       *
+       * `og:type` e' "website" su tutte: le pagine progetto sarebbero
+       * "article", ma un case study non ha autore ne' data di pubblicazione —
+       * i due campi che rendono "article" piu' informativo di "website" — e
+       * dichiararlo senza quelli non aggiunge niente.
+       */
+      !noindex && (
+        <>
+          <meta property="og:type" content="website" />
+          <meta property="og:site_name" content={SITE_NAME} />
+          <meta property="og:title" content={title} />
+          {description && <meta property="og:description" content={description} />}
+          {canonico && <meta property="og:url" content={canonico} />}
+          <meta property="og:locale" content={OG_LOCALE[locale]} />
+          {lingueAlternative
+            .filter((alt) => alt.locale !== locale)
+            .map((alt) => <meta property="og:locale:alternate" content={OG_LOCALE[alt.locale]} />)}
+          {anteprima && (
+            <>
+              <meta property="og:image" content={anteprima.href} />
+              <meta property="og:image:width" content={String(anteprima.larghezza)} />
+              <meta property="og:image:height" content={String(anteprima.altezza)} />
+              <meta property="og:image:alt" content={anteprima.alt} />
+            </>
+          )}
+
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:title" content={title} />
+          {description && <meta name="twitter:description" content={description} />}
+          {anteprima && <meta name="twitter:image" content={anteprima.href} />}
+        </>
+      )
+    }
 
     {
       !noindex && (

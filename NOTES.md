@@ -3394,6 +3394,91 @@ tre JSON e la build che lo stampava. La cache della collection era vecchia:
 difetto del sito — in CI la cache non esiste — ma e' un'ora buttata se uno
 cerca il bug nel codice.
 
+### D156. Anteprima social, firma dei titoli, e tre difetti che non c'erano
+
+Il committente ha mandato una lista di difetti osservati **dall'esterno**, su
+una conversione in markdown dell'HTML pubblico, chiedendo di verificarli nel
+repository prima di toccare qualunque cosa. Tre su quattro non esistevano.
+
+#### Quello che c'era gia'
+
+- **hreflang**: `en`, `it` e `x-default` assoluti su ogni pagina, reciproci,
+  da D148. La corrispondenza fra le due rotte e' gia' nei dati — slug unico
+  per progetto, prefisso `/it` — quindi non serviva introdurre niente.
+- **JSON-LD**: c'era da D153, con Person, ProfessionalService e WebSite.
+- **`color-scheme: light`** come proprieta' CSS su `:root`, da sempre
+  (tokens.css). Mancava solo il `<meta>`.
+- **Il suffisso `- Baking Ideas` sui titoli interni non esiste.** La
+  conversione mostrava `Works — Emanuele Giovanili - Baking Ideas`; il sito
+  serve `Works — Emanuele Giovanili`. "Baking Ideas" stava nel titolo della
+  **sola** home inglese.
+- **"Visit Visit"**: il secondo e' dentro `<span class="hover-fill"
+  aria-hidden="true">`, cioe' lo strato che si riempie di viola al passaggio
+  del puntatore, ritagliato a zero da fermo. E il link ha
+  `aria-label="Visit TAMA caffè, opens in a new tab"`, che per un lettore di
+  schermo **sostituisce** il contenuto. Un convertitore in markdown ignora
+  `aria-hidden` e stampa due volte.
+- **Il link a /contact "senza testo"**: e' il comando quadrato della barra
+  fissa, icona piu' `aria-label="Write to me"`. Un nome accessibile ce l'ha;
+  non e' testo visibile, e in markdown sparisce.
+- **`Web DesignBranding`**: due `<span class="works-card__tag">` distinti, con
+  bordo proprio e `margin-inline-end: -1px` perche' due tag adiacenti
+  dipingano lo stesso pixel (D61). In markdown i due testi si toccano.
+
+Tre difetti su quattro erano la conversione, non il sito. Vale la pena
+scriverlo: una lista di difetti osservata su un'estrazione di testo **non e'
+una lista di difetti del sito**, e il costo di non verificarla sarebbe stato
+riscrivere tre cose che funzionano.
+
+#### Quello che mancava davvero
+
+**Open Graph e Twitter Card.** Non c'era niente: chi incollava un link del
+sito altrove non vedeva ne' titolo ne' descrizione. Ora stanno nel layout, in
+un posto solo, e **non riscrivono niente**: `og:title` e' il `title` che la
+pagina gia' passa, `og:description` la sua `description`, `og:url` il suo
+canonico. Un `og:title` copiato a mano e' un titolo che un giorno dira' una
+cosa diversa dal `<head>`, e nessuno se ne accorge, perche' l'anteprima la
+vede solo chi incolla il link da un'altra parte.
+
+`og:locale` e' `en_US` o `it_IT`, con l'altra lingua in
+`og:locale:alternate`. Non e' il valore di `hreflang`: sono due formati di due
+specifiche diverse, e stanno in due tabelle.
+
+**L'immagine non c'e'.** Serve un 1200x630: le copertine sono 1920x1080 e la
+foto della scrivania 961x601. `OG_IMAGE` in `site.ts` e' `null` e i tag
+dell'immagine non si stampano, perche' un `og:image` che punta a un file
+inesistente e' peggio di nessun `og:image`. E' una decisione di disegno del
+committente (B36).
+
+**La firma dei titoli.** Non c'era nessun suffisso: c'erano **sette copie**
+della firma — sei stringhe nei dizionari e una dentro `Progetto.astro`. Ora
+c'e' `MARCHIO` in `site.ts` e `titoloConMarchio(nome)`, e `verify:build`
+controlla che ogni titolo del sito finisca con quella costante: una pagina
+nuova che se la dimentica non arriva in produzione.
+
+**Il `<title>` si legge dentro `<head>`.** Nel corpo ce ne sono altri: i loghi
+dei tool sono SVG e ogni SVG ha il suo `<title>` (D154).
+
+**E la sonda ha fatto subito il suo mestiere**, fallendo su tutte e quattordici
+le rotte: `og:title` diceva `Web &#38; Product` e il `<title>` `Web &amp;
+Product`. Due serializzazioni legittime della stessa `&`. Si confrontano i
+valori decodificati.
+
+#### Il copy, e cosa ne resta di "Baking Ideas"
+
+Titolo, `h1` e `description` della home nelle due lingue sono quelli della
+tabella del committente, copiati alla lettera. L'unico scostamento e'
+l'apostrofo: la tabella ha quello dritto, qui c'e' quello tipografico come in
+ogni altra stringa inglese del sito.
+
+L'inglese torna ad allinearsi all'italiano: B33 si chiude, tre settimane dopo
+essersi aperta.
+
+Dopo questo giro **"Baking Ideas" e' rimasto in un posto solo in pagina**: il
+testo grande della hero, nelle due lingue, dove sta da sempre. Non e' piu' in
+nessun titolo. Se resta li', se scende nel footer o se esce dal sito e' una
+decisione del committente (B37).
+
 ---
 
 ## 5. Blocchi aperti
@@ -3429,3 +3514,6 @@ cerca il bug nel codice.
 | B33 | **Le due lingue dichiarano due mestieri diversi** | L'italiano dice "Web e Product Designer" in home e nella description, l'inglese dice ancora "UX/UI & Product Designer" li' e nei dati strutturati (`jobTitle`, e la descrizione del nodo Person). E' una decisione del committente — "inglese lasciamo invariato" — non una traduzione mancata. Il giorno che cambia idea sono quattro stringhe: `en.ts` (titoloPagina, descrizione, heroCorpo) e `schema.ts` |
 | B34 | **Il Figma non ha i testi nuovi** | 416:3413 ha ancora la card Branding vecchia, 416:3405 la bio vecchia, e il frame della home il titolo vecchio (D154). Come per D150: il file e il sito divergono, e la prossima lettura del frame rimettera' la versione vecchia credendo di correggere |
 | B35 | **Gli asset del Figma restano fuori portata da questa sessione** | `www.figma.com` non e' nella policy di uscita del Default. L'ambiente `portfolio-emanuelegiovanili` ce l'ha, ma una sessione in corso non ci si puo' spostare: va scelto dal menu degli ambienti **all'avvio** di una sessione. Finche' non succede, i loghi e le immagini del file li esporta il committente (D154) |
+| B36 | **Manca l'immagine di anteprima social** | Serve un 1200x630: nel repository non ce n'e' uno (copertine 1920x1080, scrivania 961x601). `OG_IMAGE` in `site.ts` e' `null` e i tag `og:image`/`twitter:image` non si stampano. Da decidere se ritagliare la copertina di un progetto o farne una dedicata, e con che testo sopra — che dipende da che fine fa il payoff (B37). Due righe di codice quando il file c'e' |
+| B37 | **Che fine fa "Baking Ideas"** | Dopo D156 e' rimasto in un posto solo: il testo grande della hero, nelle due lingue. Non e' piu' in nessun `<title>` e non e' piu' l'`h1` (D154). Resta li', scende nel footer o nell'About, o esce dal sito: decisione del committente. In `verify-type.mjs` c'e' una misura tarata su quel testo (nodo 266:1101), che va aggiornata se cambia |
+| ~~B33~~ | ~~Le due lingue dichiarano due mestieri diversi~~ | **Chiuso** con D156: l'inglese e' allineato all'italiano in home — titolo, `h1` e `description` — e il `jobTitle` dei dati strutturati ora e' un array di tre. Resta in inglese la `description` del nodo Person, che non e' nella tabella del committente e non ho toccato |
