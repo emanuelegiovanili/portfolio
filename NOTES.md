@@ -3479,6 +3479,42 @@ testo grande della hero, nelle due lingue, dove sta da sempre. Non e' piu' in
 nessun titolo. Se resta li', se scende nel footer o se esce dal sito e' una
 decisione del committente (B37).
 
+### D157. L'anteprima social, e i due numeri che mentono
+
+Il committente ha mandato l'immagine: 1200x630 esatti, il mockup di TAMA su un
+tavolo di legno. B36 si chiude.
+
+Sta in `src/assets/og/anteprima.jpg` e passa dalla pipeline delle immagini,
+quindi l'indirizzo porta l'impronta del contenuto: cambia il file, cambia
+l'indirizzo, e le piattaforme che tengono in cache l'anteprima vedono un URL
+nuovo invece di servire per sempre quella vecchia.
+
+**Larghezza e altezza non sono scritte a mano.** Le porta l'import
+dell'immagine, cioe' il file. E' il difetto classico di `og:image`: i due
+numeri restano quelli vecchi quando il file cambia, le piattaforme ritagliano
+su quelli, e l'anteprima esce tagliata — e lo scopri quando qualcun altro
+incolla il tuo link da qualche parte.
+
+E siccome e' un difetto che nessuno vede dal sito, `verify:build` ora
+**scarica l'immagine dalla build e la misura**, leggendo l'intestazione del
+JPEG, invece di fidarsi dei numeri che la pagina scrive di se'.
+
+Provata al contrario, con due difetti iniettati in `dist/`: larghezza
+dichiarata 1600 su un file da 1200, e un `og:title` riscritto a mano diverso
+dal `<title>`. Due FALLITO, uno per difetto, ognuno con la rotta e i due
+valori a confronto.
+
+Il **testo alternativo sta nei dizionari** e quindi ha una lingua: inglese
+sulla root, italiano sotto `/it`. E' copy mia, segnata come tale: il Figma
+un'anteprima social non la disegna.
+
+Aggiunto anche `twitter:image:alt`, che costa una riga e dice la stessa cosa a
+chi legge la scheda con un lettore di schermo.
+
+**La descrizione del nodo Person** dice "Freelance UX/UI & web designer" dove
+diceva "UX/UI and product designer": allineata dal committente al
+posizionamento nuovo. La frase resta la sua, cambiano due parole.
+
 ---
 
 ## 5. Blocchi aperti
@@ -3514,6 +3550,6 @@ decisione del committente (B37).
 | B33 | **Le due lingue dichiarano due mestieri diversi** | L'italiano dice "Web e Product Designer" in home e nella description, l'inglese dice ancora "UX/UI & Product Designer" li' e nei dati strutturati (`jobTitle`, e la descrizione del nodo Person). E' una decisione del committente — "inglese lasciamo invariato" — non una traduzione mancata. Il giorno che cambia idea sono quattro stringhe: `en.ts` (titoloPagina, descrizione, heroCorpo) e `schema.ts` |
 | B34 | **Il Figma non ha i testi nuovi** | 416:3413 ha ancora la card Branding vecchia, 416:3405 la bio vecchia, e il frame della home il titolo vecchio (D154). Come per D150: il file e il sito divergono, e la prossima lettura del frame rimettera' la versione vecchia credendo di correggere |
 | B35 | **Gli asset del Figma restano fuori portata da questa sessione** | `www.figma.com` non e' nella policy di uscita del Default. L'ambiente `portfolio-emanuelegiovanili` ce l'ha, ma una sessione in corso non ci si puo' spostare: va scelto dal menu degli ambienti **all'avvio** di una sessione. Finche' non succede, i loghi e le immagini del file li esporta il committente (D154) |
-| B36 | **Manca l'immagine di anteprima social** | Serve un 1200x630: nel repository non ce n'e' uno (copertine 1920x1080, scrivania 961x601). `OG_IMAGE` in `site.ts` e' `null` e i tag `og:image`/`twitter:image` non si stampano. Da decidere se ritagliare la copertina di un progetto o farne una dedicata, e con che testo sopra — che dipende da che fine fa il payoff (B37). Due righe di codice quando il file c'e' |
+| ~~B36~~ | ~~Manca l'immagine di anteprima social~~ **Chiusa con D157: 1200x630 fornita dal committente.** Testo barrato sotto per memoria — | Serve un 1200x630: nel repository non ce n'e' uno (copertine 1920x1080, scrivania 961x601). `OG_IMAGE` in `site.ts` e' `null` e i tag `og:image`/`twitter:image` non si stampano. Da decidere se ritagliare la copertina di un progetto o farne una dedicata, e con che testo sopra — che dipende da che fine fa il payoff (B37). Due righe di codice quando il file c'e' |
 | B37 | **Che fine fa "Baking Ideas"** | Dopo D156 e' rimasto in un posto solo: il testo grande della hero, nelle due lingue. Non e' piu' in nessun `<title>` e non e' piu' l'`h1` (D154). Resta li', scende nel footer o nell'About, o esce dal sito: decisione del committente. In `verify-type.mjs` c'e' una misura tarata su quel testo (nodo 266:1101), che va aggiornata se cambia |
 | ~~B33~~ | ~~Le due lingue dichiarano due mestieri diversi~~ | **Chiuso** con D156: l'inglese e' allineato all'italiano in home — titolo, `h1` e `description` — e il `jobTitle` dei dati strutturati ora e' un array di tre. Resta in inglese la `description` del nodo Person, che non e' nella tabella del committente e non ho toccato |
