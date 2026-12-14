@@ -366,6 +366,46 @@ try {
         fallito(`${route} · ${nome} dice "${valore}", il <head> dice "${atteso}"`);
       }
     }
+    /*
+     * L'immagine dell'anteprima esiste davvero, e **misura quello che
+     * dichiara**.
+     *
+     * E' il difetto classico di `og:image`: i due numeri restano quelli
+     * vecchi quando il file cambia, le piattaforme ritagliano su quelli e
+     * l'anteprima esce tagliata. Qui si scarica il file dalla build e si
+     * legge la misura dall'intestazione del JPEG, invece di fidarsi dei
+     * numeri che la pagina dichiara.
+     */
+    const immagine = meta('property', 'og:image');
+    if (!immagine) fallito(`${route} · manca og:image`);
+    else {
+      const dichiarate = [meta('property', 'og:image:width'), meta('property', 'og:image:height')];
+      if (dichiarate.some((v) => !v)) fallito(`${route} · og:image senza larghezza o altezza`);
+      if (!meta('property', 'og:image:alt')) fallito(`${route} · og:image senza testo alternativo`);
+      const res = await fetch(base + new URL(immagine).pathname, { redirect: 'manual' });
+      if (res.status !== 200) fallito(`${route} · og:image risponde ${res.status}`);
+      else {
+        const b = Buffer.from(await res.arrayBuffer());
+        let i = 2;
+        let misura = null;
+        while (i < b.length - 9) {
+          if (b[i] !== 0xff) { i += 1; continue; }
+          const marcatore = b[i + 1];
+          if (marcatore >= 0xc0 && marcatore <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marcatore)) {
+            misura = [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)];
+            break;
+          }
+          i += 2 + b.readUInt16BE(i + 2);
+        }
+        if (!misura) fallito(`${route} · og:image non e' un JPEG leggibile`);
+        else if (String(misura[0]) !== dichiarate[0] || String(misura[1]) !== dichiarate[1]) {
+          fallito(
+            `${route} · og:image dichiara ${dichiarate.join('x')} ma il file e' ${misura.join('x')}`,
+          );
+        }
+      }
+    }
+
     if (meta('name', 'twitter:card') !== 'summary_large_image') {
       fallito(`${route} · twitter:card non e' summary_large_image`);
     }

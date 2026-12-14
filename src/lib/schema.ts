@@ -83,8 +83,13 @@ export function datiStrutturati({ radice, immagine }: DatiStrutturatiOpzioni) {
          * continuare a trovarlo.
          */
         jobTitle: ['Web Designer', 'Product Designer', 'UX/UI Designer'],
+        /*
+         * "UX/UI & web designer", non "UX/UI and product designer": allineata
+         * dal committente al posizionamento nuovo. La frase e' la sua, con le
+         * due parole cambiate (D157).
+         */
         description:
-          'Freelance UX/UI and product designer who designs and builds digital experiences: websites, apps and platforms for startups and SMEs.',
+          'Freelance UX/UI & web designer who designs and builds digital experiences: websites, apps and platforms for startups and SMEs.',
         url: radice,
         image: immagine,
         address: INDIRIZZO,

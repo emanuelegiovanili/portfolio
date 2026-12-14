@@ -8,7 +8,9 @@ import StickyHeader from '../components/StickyHeader.astro';
 import ritratto from '../assets/about/portrait.jpg';
 import { datiStrutturati } from '../lib/schema';
 import { DEFAULT_LOCALE, HTML_LANG, OG_LOCALE, alternates, pathFor, type Locale } from '../i18n';
-import { OG_IMAGE, SITE_NAME } from '../lib/site';
+import { dizionario } from '../i18n/dizionario';
+import { SITE_NAME } from '../lib/site';
+import anteprimaSocial from '../assets/og/anteprima.jpg';
 
 interface Props {
   title: string;
@@ -27,6 +29,9 @@ interface Props {
 }
 
 const { title, description, noindex = false, locale = DEFAULT_LOCALE, percorso } = Astro.props;
+
+/* Serve una stringa sola, il testo alternativo dell'anteprima social. */
+const t = dizionario(locale);
 
 /*
  * I due indirizzi della stessa pagina, piu' `x-default`.
@@ -87,12 +92,17 @@ const schema = datiStrutturati({ radice: assoluto('/'), immagine: assoluto(ritra
  * L'indirizzo e' il canonico della pagina, assoluto: gli stessi due requisiti
  * di `canonical`, e la stessa riga che li soddisfa.
  *
- * L'immagine e' facoltativa finche' non c'e' (vedi `OG_IMAGE` in site.ts):
- * senza file, i tag non si stampano.
+ * Larghezza e altezza **vengono dal file**, non da due numeri scritti qui:
+ * l'import dell'immagine le porta con se'. Dichiararle a mano vorrebbe dire
+ * che il giorno che il file cambia misura restano quelle vecchie, e
+ * l'anteprima esce tagliata da chi la ritaglia su quei numeri.
  */
-const anteprima = OG_IMAGE
-  ? { ...OG_IMAGE, href: assoluto(OG_IMAGE.percorso) }
-  : null;
+const anteprima = {
+  href: assoluto(anteprimaSocial.src),
+  larghezza: anteprimaSocial.width,
+  altezza: anteprimaSocial.height,
+  alt: t.comune.anteprimaAlt,
+};
 ---
 
 <!doctype html>
@@ -146,19 +156,16 @@ const anteprima = OG_IMAGE
           {lingueAlternative
             .filter((alt) => alt.locale !== locale)
             .map((alt) => <meta property="og:locale:alternate" content={OG_LOCALE[alt.locale]} />)}
-          {anteprima && (
-            <>
-              <meta property="og:image" content={anteprima.href} />
-              <meta property="og:image:width" content={String(anteprima.larghezza)} />
-              <meta property="og:image:height" content={String(anteprima.altezza)} />
-              <meta property="og:image:alt" content={anteprima.alt} />
-            </>
-          )}
+          <meta property="og:image" content={anteprima.href} />
+          <meta property="og:image:width" content={String(anteprima.larghezza)} />
+          <meta property="og:image:height" content={String(anteprima.altezza)} />
+          <meta property="og:image:alt" content={anteprima.alt} />
 
           <meta name="twitter:card" content="summary_large_image" />
           <meta name="twitter:title" content={title} />
           {description && <meta name="twitter:description" content={description} />}
-          {anteprima && <meta name="twitter:image" content={anteprima.href} />}
+          <meta name="twitter:image" content={anteprima.href} />
+          <meta name="twitter:image:alt" content={anteprima.alt} />
         </>
       )
     }

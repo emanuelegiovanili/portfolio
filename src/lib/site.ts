@@ -81,17 +81,18 @@ export const SOCIAL = {
 /**
  * L'immagine che si vede quando qualcuno incolla un link del sito.
  *
- * **Non c'e' ancora.** Serve un 1200x630: nel repository non ce n'e' uno:
- * le copertine dei progetti sono 1920x1080 (16:9, non 1.91:1) e la foto della
- * scrivania e' 961x601, troppo piccola. Decidere se ritagliarne una o farne
- * una dedicata, e con che testo sopra, e' una decisione del committente.
+ * Sta in `src/assets/og/anteprima.jpg` — 1200x630, la misura che Facebook,
+ * LinkedIn, WhatsApp e Twitter si aspettano — e la fornisce il committente.
  *
- * Finche' e' `null` i tag `og:image` e `twitter:image` non si stampano: un
- * `og:image` che punta a un file che non c'e' e' peggio che non averlo —
- * l'anteprima resta vuota e il motore se lo segna.
+ * **Larghezza e altezza non si scrivono qui.** Le prende `Base.astro`
+ * dall'import dell'immagine, cioe' dal file: dichiarare 1200x630 a mano
+ * vorrebbe dire che il giorno che il file cambia misura i due numeri restano
+ * quelli vecchi, e nessuno se ne accorge, perche' l'anteprima la vede solo chi
+ * incolla il link da un'altra parte.
+ *
+ * Il testo alternativo sta nei dizionari (`comune.anteprimaAlt`): e' una
+ * descrizione, e le descrizioni hanno una lingua.
  */
-export const OG_IMAGE: { percorso: string; larghezza: number; altezza: number; alt: string } | null =
-  null;
 
 /** Un href ancora da riempire, per non pubblicare un link che non porta da nessuna parte. */
 export function isPlaceholder(href: string): boolean {

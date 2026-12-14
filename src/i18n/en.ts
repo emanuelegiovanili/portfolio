@@ -41,6 +41,9 @@ export const en = {
   comune: {
     marchio: 'Emanuele Giovanili',
 
+    /** Il testo alternativo dell'anteprima social (og:image:alt). (mia) */
+    anteprimaAlt: 'A laptop on a wooden table, with the TAMA caffè site open on screen',
+
     intestazione: {
       scrivimi: 'Write to me', // (mia)
       apriMenu: 'Open the menu', // (mia)
